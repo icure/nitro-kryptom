@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { Button, Platform, StyleSheet } from 'react-native';
-import { NitroKryptom } from 'nitro-kryptom';
+import { NitroKryptom } from 'nitro-kryptom'
 import { HelloWave } from '@/components/hello-wave';
 import ParallaxScrollView from '@/components/parallax-scroll-view';
 import { ThemedText } from '@/components/themed-text';
@@ -74,9 +74,35 @@ export default function HomeScreen() {
           <ThemedText type="defaultSemiBold">app-example</ThemedText>.
         </ThemedText>
       </ThemedView>
-      <Button title="AAAA" onPress={() => { console.log(NitroKryptom.sha256(new Uint8Array([1, 2, 3, 4])))}}/>
+      <Button title="AAAA" onPress={() => { wtf() }}/>
     </ParallaxScrollView>
   );
+}
+
+export async function wtf() {
+  const startTime = performance.now()
+  const results: Int8Array[] = []
+  const justfuckitup = []
+  for (let i = 0; i < 10_000; i++) {
+    if (i % 100 === 0) console.log(i)
+    const res: ArrayBuffer = NitroKryptom.rawSha256(numToUint8Array(i).buffer)
+    justfuckitup.push(res)
+    const copy = new Int8Array(new ArrayBuffer(res.byteLength))
+    copy.set(new Int8Array(res))
+    results.push(copy) // Important to put copies in the results or else it seems like there are issues with garbage collection
+  }
+  console.log(performance.now() - startTime)
+}
+
+function numToUint8Array(num: number) {
+  let arr = new Int8Array(8);
+
+  for (let i = 0; i < 8; i++) {
+    arr[i] = num % 256;
+    num = Math.floor(num / 256);
+  }
+
+  return arr;
 }
 
 const styles = StyleSheet.create({

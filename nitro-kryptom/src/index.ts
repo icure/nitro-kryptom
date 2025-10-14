@@ -14,4 +14,8 @@ export namespace NitroKryptom {
         copy.set(new Uint8Array(hybridRes))
         return copy
     }
+
+    export function rawSha256(data: ArrayBuffer): ArrayBuffer {
+        return hybridDigest.sha256(data)
+    }
 }
