@@ -1,0 +1,23 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "cxxNamespace": [
+    "nitrokryptom"
+  ],
+  "ios": {
+    "iosModuleName": "NitroKryptom"
+  },
+  "android": {
+    "androidNamespace": [
+      "nitrokryptom"
+    ],
+    "androidCxxLibName": "NitroKryptom"
+  },
+  "autolinking": {
+    "Digest": {
+      "cpp": "HybridDigest"
+    }
+  },
+  "ignorePaths": [
+    "**/node_modules"
+  ]
+}
