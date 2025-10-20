@@ -15,8 +15,11 @@
 #include <fbjni/fbjni.h>
 #include <NitroModules/HybridObjectRegistry.hpp>
 
-#include "JHybridDigestSpec.hpp"
+#include "HybridAes.hpp"
 #include "HybridDigest.hpp"
+#include "HybridHmac.hpp"
+#include "HybridRsa.hpp"
+#include "HybridStrongRandom.hpp"
 
 namespace margelo::nitro::nitrokryptom {
 
@@ -27,9 +30,18 @@ int initialize(JavaVM* vm) {
 
   return facebook::jni::initialize(vm, [] {
     // Register native JNI methods
-    margelo::nitro::nitrokryptom::JHybridDigestSpec::registerNatives();
+    
 
     // Register Nitro Hybrid Objects
+    HybridObjectRegistry::registerHybridObjectConstructor(
+      "Aes",
+      []() -> std::shared_ptr<HybridObject> {
+        static_assert(std::is_default_constructible_v<HybridAes>,
+                      "The HybridObject \"HybridAes\" is not default-constructible! "
+                      "Create a public constructor that takes zero arguments to be able to autolink this HybridObject.");
+        return std::make_shared<HybridAes>();
+      }
+    );
     HybridObjectRegistry::registerHybridObjectConstructor(
       "Digest",
       []() -> std::shared_ptr<HybridObject> {
@@ -37,6 +49,33 @@ int initialize(JavaVM* vm) {
                       "The HybridObject \"HybridDigest\" is not default-constructible! "
                       "Create a public constructor that takes zero arguments to be able to autolink this HybridObject.");
         return std::make_shared<HybridDigest>();
+      }
+    );
+    HybridObjectRegistry::registerHybridObjectConstructor(
+      "Hmac",
+      []() -> std::shared_ptr<HybridObject> {
+        static_assert(std::is_default_constructible_v<HybridHmac>,
+                      "The HybridObject \"HybridHmac\" is not default-constructible! "
+                      "Create a public constructor that takes zero arguments to be able to autolink this HybridObject.");
+        return std::make_shared<HybridHmac>();
+      }
+    );
+    HybridObjectRegistry::registerHybridObjectConstructor(
+      "Rsa",
+      []() -> std::shared_ptr<HybridObject> {
+        static_assert(std::is_default_constructible_v<HybridRsa>,
+                      "The HybridObject \"HybridRsa\" is not default-constructible! "
+                      "Create a public constructor that takes zero arguments to be able to autolink this HybridObject.");
+        return std::make_shared<HybridRsa>();
+      }
+    );
+    HybridObjectRegistry::registerHybridObjectConstructor(
+      "StrongRandom",
+      []() -> std::shared_ptr<HybridObject> {
+        static_assert(std::is_default_constructible_v<HybridStrongRandom>,
+                      "The HybridObject \"HybridStrongRandom\" is not default-constructible! "
+                      "Create a public constructor that takes zero arguments to be able to autolink this HybridObject.");
+        return std::make_shared<HybridStrongRandom>();
       }
     );
   });

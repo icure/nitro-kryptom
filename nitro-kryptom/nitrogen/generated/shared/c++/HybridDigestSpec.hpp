@@ -17,6 +17,7 @@
 namespace NitroModules { class ArrayBuffer; }
 
 #include <NitroModules/ArrayBuffer.hpp>
+#include <NitroModules/Promise.hpp>
 
 namespace margelo::nitro::nitrokryptom {
 
@@ -49,7 +50,8 @@ namespace margelo::nitro::nitrokryptom {
 
     public:
       // Methods
-      virtual std::shared_ptr<ArrayBuffer> sha256(const std::shared_ptr<ArrayBuffer>& data) = 0;
+      virtual std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> sha512(const std::shared_ptr<ArrayBuffer>& data) = 0;
+      virtual std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> sha256(const std::shared_ptr<ArrayBuffer>& data) = 0;
 
     protected:
       // Hybrid Setup

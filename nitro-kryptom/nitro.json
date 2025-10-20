@@ -13,8 +13,20 @@
     "androidCxxLibName": "NitroKryptom"
   },
   "autolinking": {
+    "Aes": {
+      "cpp": "HybridAes"
+    },
     "Digest": {
       "cpp": "HybridDigest"
+    },
+    "Hmac": {
+      "cpp": "HybridHmac"
+    },
+    "Rsa": {
+      "cpp": "HybridRsa"
+    },
+    "StrongRandom": {
+      "cpp": "HybridStrongRandom"
     }
   },
   "ignorePaths": [

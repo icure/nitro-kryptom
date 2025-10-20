@@ -8,21 +8,13 @@
 #pragma once
 
 // Forward declarations of C++ defined types
-// Forward declaration of `ArrayBuffer` to properly resolve imports.
-namespace NitroModules { class ArrayBuffer; }
-// Forward declaration of `HybridDigestSpec` to properly resolve imports.
-namespace margelo::nitro::nitrokryptom { class HybridDigestSpec; }
+
 
 // Forward declarations of Swift defined types
-// Forward declaration of `HybridDigestSpec_cxx` to properly resolve imports.
-namespace NitroKryptom { class HybridDigestSpec_cxx; }
+
 
 // Include C++ defined types
-#include "HybridDigestSpec.hpp"
-#include <NitroModules/ArrayBuffer.hpp>
-#include <NitroModules/Result.hpp>
-#include <exception>
-#include <memory>
+
 
 /**
  * Contains specialized versions of C++ templated types so they can be accessed from Swift,
@@ -30,25 +22,6 @@ namespace NitroKryptom { class HybridDigestSpec_cxx; }
  */
 namespace margelo::nitro::nitrokryptom::bridge::swift {
 
-  // pragma MARK: std::shared_ptr<HybridDigestSpec>
-  /**
-   * Specialized version of `std::shared_ptr<HybridDigestSpec>`.
-   */
-  using std__shared_ptr_HybridDigestSpec_ = std::shared_ptr<HybridDigestSpec>;
-  std::shared_ptr<HybridDigestSpec> create_std__shared_ptr_HybridDigestSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
-  void* NON_NULL get_std__shared_ptr_HybridDigestSpec_(std__shared_ptr_HybridDigestSpec_ cppType);
   
-  // pragma MARK: std::weak_ptr<HybridDigestSpec>
-  using std__weak_ptr_HybridDigestSpec_ = std::weak_ptr<HybridDigestSpec>;
-  inline std__weak_ptr_HybridDigestSpec_ weakify_std__shared_ptr_HybridDigestSpec_(const std::shared_ptr<HybridDigestSpec>& strong) noexcept { return strong; }
-  
-  // pragma MARK: Result<std::shared_ptr<ArrayBuffer>>
-  using Result_std__shared_ptr_ArrayBuffer__ = Result<std::shared_ptr<ArrayBuffer>>;
-  inline Result_std__shared_ptr_ArrayBuffer__ create_Result_std__shared_ptr_ArrayBuffer__(const std::shared_ptr<ArrayBuffer>& value) noexcept {
-    return Result<std::shared_ptr<ArrayBuffer>>::withValue(value);
-  }
-  inline Result_std__shared_ptr_ArrayBuffer__ create_Result_std__shared_ptr_ArrayBuffer__(const std::exception_ptr& error) noexcept {
-    return Result<std::shared_ptr<ArrayBuffer>>::withError(error);
-  }
 
 } // namespace margelo::nitro::nitrokryptom::bridge::swift

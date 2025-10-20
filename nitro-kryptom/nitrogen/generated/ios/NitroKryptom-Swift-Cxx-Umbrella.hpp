@@ -8,17 +8,10 @@
 #pragma once
 
 // Forward declarations of C++ defined types
-// Forward declaration of `ArrayBuffer` to properly resolve imports.
-namespace NitroModules { class ArrayBuffer; }
-// Forward declaration of `HybridDigestSpec` to properly resolve imports.
-namespace margelo::nitro::nitrokryptom { class HybridDigestSpec; }
+
 
 // Include C++ defined types
-#include "HybridDigestSpec.hpp"
-#include <NitroModules/ArrayBuffer.hpp>
-#include <NitroModules/Result.hpp>
-#include <exception>
-#include <memory>
+
 
 // C++ helpers for Swift
 #include "NitroKryptom-Swift-Cxx-Bridge.hpp"
@@ -30,8 +23,7 @@ namespace margelo::nitro::nitrokryptom { class HybridDigestSpec; }
 #include <NitroModules/DateToChronoDate.hpp>
 
 // Forward declarations of Swift defined types
-// Forward declaration of `HybridDigestSpec_cxx` to properly resolve imports.
-namespace NitroKryptom { class HybridDigestSpec_cxx; }
+
 
 // Include Swift defined types
 #if __has_include("NitroKryptom-Swift.h")

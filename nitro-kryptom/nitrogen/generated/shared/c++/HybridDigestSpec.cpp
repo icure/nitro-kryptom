@@ -14,6 +14,7 @@ namespace margelo::nitro::nitrokryptom {
     HybridObject::loadHybridMethods();
     // load custom methods/properties
     registerHybrids(this, [](Prototype& prototype) {
+      prototype.registerHybridMethod("sha512", &HybridDigestSpec::sha512);
       prototype.registerHybridMethod("sha256", &HybridDigestSpec::sha256);
     });
   }

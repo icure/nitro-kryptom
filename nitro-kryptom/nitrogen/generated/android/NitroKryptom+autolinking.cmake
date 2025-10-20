@@ -33,9 +33,13 @@ target_sources(
   # Autolinking Setup
   ../nitrogen/generated/android/NitroKryptomOnLoad.cpp
   # Shared Nitrogen C++ sources
+  ../nitrogen/generated/shared/c++/HybridAesSpec.cpp
   ../nitrogen/generated/shared/c++/HybridDigestSpec.cpp
+  ../nitrogen/generated/shared/c++/HybridHmacSpec.cpp
+  ../nitrogen/generated/shared/c++/HybridRsaSpec.cpp
+  ../nitrogen/generated/shared/c++/HybridStrongRandomSpec.cpp
   # Android-specific Nitrogen C++ sources
-  ../nitrogen/generated/android/c++/JHybridDigestSpec.cpp
+  
 )
 
 # From node_modules/react-native/ReactAndroid/cmake-utils/folly-flags.cmake
