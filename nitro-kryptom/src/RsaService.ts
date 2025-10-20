@@ -83,21 +83,29 @@ export interface PartialXRsaService {
 const hybridRsa = NitroModules.createHybridObject<Rsa>('Rsa')
 
 export const RsaService: PartialXRsaService = {
-  async generateKeyPair(algorithm: RsaAlgorithm, keySize?: RsaKeySize): Promise<XRsaKeypair> {
+  async generateKeyPair(
+    algorithm: RsaAlgorithm,
+    keySize?: RsaKeySize
+  ): Promise<XRsaKeypair> {
     validateAlgorithm(algorithm)
-    if (keySize != undefined && keySize !== RsaKeySize.Rsa4096 && keySize !== RsaKeySize.Rsa2048) throw new Error(
-      `Invalid/unsupported RSA key size ${keySize}`
+    if (
+      keySize != undefined &&
+      keySize !== RsaKeySize.Rsa4096 &&
+      keySize !== RsaKeySize.Rsa2048
     )
-    const keypair = await hybridRsa.generateKeypair(keySize ?? RsaKeySize.Rsa2048)
+      throw new Error(`Invalid/unsupported RSA key size ${keySize}`)
+    const keypair = await hybridRsa.generateKeypair(
+      keySize ?? RsaKeySize.Rsa2048
+    )
     return {
       private: {
         privateKey: bufferToInt8Array(keypair.private),
-        algorithm: algorithm
+        algorithm: algorithm,
       },
       public: {
         publicKey: bufferToInt8Array(keypair.public),
-        algorithm: algorithm
-      }
+        algorithm: algorithm,
+      },
     }
   },
   exportPrivateKeyPkcs8(key: XPrivateRsaKey): Promise<Int8Array> {
@@ -106,42 +114,64 @@ export const RsaService: PartialXRsaService = {
   exportPublicKeySpki(key: XPublicRsaKey): Promise<Int8Array> {
     return Promise.resolve(new Int8Array(key.publicKey))
   },
-  loadPrivateKeyPkcs8(algorithm: RsaAlgorithm, privateKeyPkcs8: Int8Array): Promise<XPrivateRsaKey> {
+  loadPrivateKeyPkcs8(
+    algorithm: RsaAlgorithm,
+    privateKeyPkcs8: Int8Array
+  ): Promise<XPrivateRsaKey> {
     validateAlgorithm(algorithm)
-    return Promise.resolve({ algorithm, privateKey: new Int8Array(privateKeyPkcs8) })
+    return Promise.resolve({
+      algorithm,
+      privateKey: new Int8Array(privateKeyPkcs8),
+    })
   },
-  loadPublicKeySpki(algorithm: RsaAlgorithm, publicKeySpki: Int8Array): Promise<XPublicRsaKey> {
+  loadPublicKeySpki(
+    algorithm: RsaAlgorithm,
+    publicKeySpki: Int8Array
+  ): Promise<XPublicRsaKey> {
     validateAlgorithm(algorithm)
-    return Promise.resolve({ algorithm, publicKey: new Int8Array(publicKeySpki) })
+    return Promise.resolve({
+      algorithm,
+      publicKey: new Int8Array(publicKeySpki),
+    })
   },
-  sign(data: Int8Array, privateKey: XPrivateRsaKey): Promise<Int8Array> {
+  async sign(data: Int8Array, privateKey: XPrivateRsaKey): Promise<Int8Array> {
     validateSignatureAlgorithm(privateKey)
-    return hybridRsa.sign(
+    const res = await hybridRsa.sign(
       int8ArrayToBuffer(data),
       int8ArrayToBuffer(privateKey.privateKey)
-    ).then((s) => bufferToInt8Array(s))
+    )
+    return bufferToInt8Array(res)
   },
-  verifySignature(signature: Int8Array, data: Int8Array, publicKey: XPublicRsaKey): Promise<boolean> {
+  async verifySignature(
+    signature: Int8Array,
+    data: Int8Array,
+    publicKey: XPublicRsaKey
+  ): Promise<boolean> {
     validateSignatureAlgorithm(publicKey)
-    return hybridRsa.verify(
+    return await hybridRsa.verify(
       int8ArrayToBuffer(signature),
       int8ArrayToBuffer(data),
       int8ArrayToBuffer(publicKey.publicKey)
     )
   },
-  decrypt(data: Int8Array, privateKey: XPrivateRsaKey): Promise<Int8Array> {
-    return hybridRsa.decrypt(
+  async decrypt(
+    data: Int8Array,
+    privateKey: XPrivateRsaKey
+  ): Promise<Int8Array> {
+    const res = await hybridRsa.decrypt(
       validateAndGetHybridEncryptionAlgorithmSpec(privateKey),
       int8ArrayToBuffer(data),
       int8ArrayToBuffer(privateKey.privateKey)
-    ).then((d) => bufferToInt8Array(d))
+    )
+    return bufferToInt8Array(res)
   },
-  encrypt(data: Int8Array, publicKey: XPublicRsaKey): Promise<Int8Array> {
-    return hybridRsa.encrypt(
+  async encrypt(data: Int8Array, publicKey: XPublicRsaKey): Promise<Int8Array> {
+    const res = await hybridRsa.encrypt(
       validateAndGetHybridEncryptionAlgorithmSpec(publicKey),
       int8ArrayToBuffer(data),
       int8ArrayToBuffer(publicKey.publicKey)
-    ).then((d) => bufferToInt8Array(d))
+    )
+    return bufferToInt8Array(res)
   },
 }
 

@@ -10,10 +10,12 @@ export interface XDigestService {
 const hybridDigest = NitroModules.createHybridObject<Digest>("Digest")
 
 export const DigestService: XDigestService = {
-  sha256(data: Int8Array): Promise<Int8Array> {
-    return hybridDigest.sha256(int8ArrayToBuffer(data)).then((r) =>  bufferToInt8Array(r))
+  async sha256(data: Int8Array): Promise<Int8Array> {
+    const res = await hybridDigest.sha256(int8ArrayToBuffer(data))
+    return bufferToInt8Array(res)
   },
-  sha512(data: Int8Array): Promise<Int8Array> {
-    return hybridDigest.sha512(int8ArrayToBuffer(data)).then((r) =>  bufferToInt8Array(r))
+  async sha512(data: Int8Array): Promise<Int8Array> {
+    const res = await hybridDigest.sha512(int8ArrayToBuffer(data))
+    return bufferToInt8Array(res)
   }
 }

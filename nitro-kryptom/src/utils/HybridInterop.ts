@@ -19,5 +19,5 @@ export function bufferToInt8Array(buffer: ArrayBuffer): Int8Array {
 export function int8ArrayToBuffer(data: Int8Array): ArrayBuffer {
   return data.buffer instanceof ArrayBuffer
     ? data.buffer
-    : new Uint8Array(data).buffer
+    : new Int8Array(data).buffer
 }

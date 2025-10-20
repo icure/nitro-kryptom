@@ -1,7 +1,7 @@
 import { NitroModules } from 'react-native-nitro-modules'
 import type { Aes } from './specs/Aes.nitro'
 import { bufferToInt8Array, int8ArrayToBuffer } from './utils/HybridInterop'
-import { StrongRandomService } from './StrongRandomService'
+import { hybridStrongRandom } from './StrongRandomService'
 
 export declare enum AesKeySize {
   Aes128 = 128,
@@ -49,7 +49,9 @@ export const AesService: XAesService = {
       size !== AesKeySize.Aes256
     )
       throw new Error(`Unsupported/invalid AES key size ${size}`)
-    return Promise.resolve({ aesKey: StrongRandomService.randomBytes(size), algorithm: algorithm })
+    const key = new Int8Array(size)
+    hybridStrongRandom.fillPrivate(key.buffer)
+    return Promise.resolve({ aesKey: key, algorithm: algorithm })
   },
   exportKey(key: XAesKey): Promise<Int8Array> {
     return Promise.resolve(new Int8Array(key.aesKey))

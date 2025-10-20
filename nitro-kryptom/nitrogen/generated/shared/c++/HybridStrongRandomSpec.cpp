@@ -14,7 +14,8 @@ namespace margelo::nitro::nitrokryptom {
     HybridObject::loadHybridMethods();
     // load custom methods/properties
     registerHybrids(this, [](Prototype& prototype) {
-      prototype.registerHybridMethod("randomBytes", &HybridStrongRandomSpec::randomBytes);
+      prototype.registerHybridMethod("fill", &HybridStrongRandomSpec::fill);
+      prototype.registerHybridMethod("fillPrivate", &HybridStrongRandomSpec::fillPrivate);
     });
   }
 

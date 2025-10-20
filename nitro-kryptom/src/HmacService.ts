@@ -1,6 +1,6 @@
 import { NitroModules } from 'react-native-nitro-modules'
 import { bufferToInt8Array, int8ArrayToBuffer } from './utils/HybridInterop'
-import { StrongRandomService } from './StrongRandomService'
+import { hybridStrongRandom } from './StrongRandomService'
 import { type Hmac, HmacAlgorithmHybridSpec } from './specs/Hmac.nitro'
 
 export declare enum HmacAlgorithm {
@@ -58,44 +58,55 @@ export const HmacService: XHmacService = {
   },
   generateKey(algorithm: HmacAlgorithm, keySize?: number): Promise<XHmacKey> {
     const sizeInfo = validateAndGetAlgorithmKeySizeInfo(algorithm)
-    if (keySize != undefined && keySize < sizeInfo.minKeySize) throw new Error(
-      `Invalid key size for algorithm ${algorithm}, must be at least ${sizeInfo.minKeySize} bytes long, recommended ${sizeInfo.recommendedKeySize}`
-    )
+    if (keySize != undefined && keySize < sizeInfo.minKeySize)
+      throw new Error(
+        `Invalid key size for algorithm ${algorithm}, must be at least ${sizeInfo.minKeySize} bytes long, recommended ${sizeInfo.recommendedKeySize}`
+      )
     const newKeySize = keySize ?? sizeInfo.recommendedKeySize
+    const key = new Int8Array(newKeySize)
+    hybridStrongRandom.fillPrivate(key.buffer)
     return Promise.resolve({
       algorithm: algorithm,
       keySize: newKeySize,
-      hmacKey: StrongRandomService.randomBytes(newKeySize)
+      hmacKey: key,
     })
   },
   loadKey(algorithm: HmacAlgorithm, bytes: Int8Array): Promise<XHmacKey> {
     const sizeInfo = validateAndGetAlgorithmKeySizeInfo(algorithm)
-    if (bytes.byteLength < sizeInfo.minKeySize) throw new Error(
-      `Invalid key size for algorithm ${algorithm}, must be at least ${sizeInfo.minKeySize} bytes long, recommended ${sizeInfo.recommendedKeySize}`
-    )
+    if (bytes.byteLength < sizeInfo.minKeySize)
+      throw new Error(
+        `Invalid key size for algorithm ${algorithm}, must be at least ${sizeInfo.minKeySize} bytes long, recommended ${sizeInfo.recommendedKeySize}`
+      )
     return Promise.resolve({
       algorithm: algorithm,
       keySize: bytes.byteLength,
-      hmacKey: new Int8Array(bytes)
+      hmacKey: new Int8Array(bytes),
     })
   },
-  sign(data: Int8Array, key: XHmacKey): Promise<Int8Array> {
-    return hybridHmac.sign(
+  async sign(data: Int8Array, key: XHmacKey): Promise<Int8Array> {
+    const res = await hybridHmac.sign(
       validateAndGetHybridAlgorithmSpec(key),
       int8ArrayToBuffer(data),
-      int8ArrayToBuffer(key.hmacKey),
-    ).then((s) => bufferToInt8Array(s))
+      int8ArrayToBuffer(key.hmacKey)
+    )
+    return bufferToInt8Array(res)
   },
-  async verify(signature: Int8Array, data: Int8Array, key: XHmacKey): Promise<boolean> {
-    const recomputedSignature = new Int8Array(await hybridHmac.sign(
-      validateAndGetHybridAlgorithmSpec(key),
-      int8ArrayToBuffer(data),
-      int8ArrayToBuffer(key.hmacKey),
-    )) // Not reusing HmacService.sign because we always want to wrap in this case, never copy (choice of wrap/copy in `bufferToInt8Array` implementation may change in future)
-    if (signature.byteLength !== recomputedSignature.byteLength) return false;
+  async verify(
+    signature: Int8Array,
+    data: Int8Array,
+    key: XHmacKey
+  ): Promise<boolean> {
+    const recomputedSignature = new Int8Array(
+      await hybridHmac.sign(
+        validateAndGetHybridAlgorithmSpec(key),
+        int8ArrayToBuffer(data),
+        int8ArrayToBuffer(key.hmacKey)
+      )
+    ) // Not reusing HmacService.sign because we always want to wrap in this case, never copy (choice of wrap/copy in `bufferToInt8Array` implementation may change in future)
+    if (signature.byteLength !== recomputedSignature.byteLength) return false
     for (let i = 0; i < signature.length; i++) {
-      if (signature[i] !== recomputedSignature[i]) return false;
+      if (signature[i] !== recomputedSignature[i]) return false
     }
     return true
-  }
+  },
 }

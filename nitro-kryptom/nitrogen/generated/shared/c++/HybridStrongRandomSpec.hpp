@@ -49,7 +49,8 @@ namespace margelo::nitro::nitrokryptom {
 
     public:
       // Methods
-      virtual std::shared_ptr<ArrayBuffer> randomBytes(double length) = 0;
+      virtual void fill(const std::shared_ptr<ArrayBuffer>& buffer) = 0;
+      virtual void fillPrivate(const std::shared_ptr<ArrayBuffer>& buffer) = 0;
 
     protected:
       // Hybrid Setup
