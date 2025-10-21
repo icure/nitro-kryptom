@@ -3,12 +3,12 @@ import type { Aes } from './specs/Aes.nitro'
 import { bufferToInt8Array, int8ArrayToBuffer } from './utils/HybridInterop'
 import { hybridStrongRandom } from './StrongRandomService'
 
-export declare enum AesKeySize {
+export enum AesKeySize {
   Aes128 = 128,
   Aes256 = 256,
 }
 
-export declare enum AesAlgorithm {
+export enum AesAlgorithm {
   AesCbcPkcs7 = 'AesCbcPkcs7',
 }
 
@@ -60,10 +60,10 @@ export const AesService: XAesService = {
     if (algorithm !== AesAlgorithm.AesCbcPkcs7)
       throw new Error(`Unsupported/invalid AES algorithm ${algorithm}`)
     if (
-      bytes.byteLength !== AesKeySize.Aes128 &&
-      bytes.byteLength !== AesKeySize.Aes256
+      bytes.byteLength * 8 !== AesKeySize.Aes128 &&
+      bytes.byteLength * 8 !== AesKeySize.Aes256
     )
-      throw new Error(`Unsupported/invalid AES key size ${bytes.byteLength}`)
+      throw new Error(`Unsupported/invalid AES key size ${bytes.byteLength * 8}`)
     return Promise.resolve({
       aesKey: new Int8Array(bytes),
       algorithm: algorithm,

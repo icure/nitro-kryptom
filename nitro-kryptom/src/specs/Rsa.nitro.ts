@@ -6,8 +6,8 @@ export enum RsaEncryptionAlgorithmSpec {
 }
 
 export interface HybridKeypair {
-  private: ArrayBuffer,
-  public: ArrayBuffer
+  privateKey: ArrayBuffer,
+  publicKey: ArrayBuffer
 }
 
 export interface Rsa extends HybridObject<{ ios: 'c++'; android: 'c++' }> {

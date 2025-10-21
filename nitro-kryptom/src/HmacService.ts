@@ -3,7 +3,7 @@ import { bufferToInt8Array, int8ArrayToBuffer } from './utils/HybridInterop'
 import { hybridStrongRandom } from './StrongRandomService'
 import { type Hmac, HmacAlgorithmHybridSpec } from './specs/Hmac.nitro'
 
-export declare enum HmacAlgorithm {
+export enum HmacAlgorithm {
   HmacSha512 = "HmacSha512",
   HmacSha256 = "HmacSha256",
 }

@@ -15,11 +15,11 @@ std::shared_ptr<margelo::nitro::ArrayBuffer> doDigest(const std::shared_ptr<marg
     if (1 != EVP_DigestUpdate(ctx.get(), data->data(), data->size()))
         throw std::runtime_error("EVP_DigestUpdate failed");
     
-    size_t bufferSize = EVP_MD_CTX_size(ctx.get());
-    size_t writtenOut = bufferSize;
+    unsigned int bufferSize = EVP_MD_size(type);
+    unsigned int writtenOut = bufferSize;
     uint8_t* hashBuffer = new uint8_t[bufferSize];
     
-    int finalRes = EVP_DigestFinal_ex(ctx.get(), hashBuffer, reinterpret_cast<unsigned int*>(&writtenOut));
+    int finalRes = EVP_DigestFinal_ex(ctx.get(), hashBuffer, &writtenOut);
     
     if (finalRes != 1) {
         delete[] hashBuffer;
@@ -34,8 +34,11 @@ std::shared_ptr<margelo::nitro::ArrayBuffer> doDigest(const std::shared_ptr<marg
 
 namespace margelo::nitro::nitrokryptom {
 
-std::shared_ptr<ArrayBuffer> HybridDigest::sha256(const std::shared_ptr<ArrayBuffer>& data) {
-    return icure::nitrokryptom::digest::doDigest(data, EVP_sha256());
+std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> HybridDigest::sha512(const std::shared_ptr<ArrayBuffer>& data) {
+    return Promise<std::shared_ptr<ArrayBuffer>>::resolved(icure::nitrokryptom::digest::doDigest(data, EVP_sha512()));
+}
+std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> HybridDigest::sha256(const std::shared_ptr<ArrayBuffer>& data) {
+    return Promise<std::shared_ptr<ArrayBuffer>>::resolved(icure::nitrokryptom::digest::doDigest(data, EVP_sha256()));
 }
 
 }

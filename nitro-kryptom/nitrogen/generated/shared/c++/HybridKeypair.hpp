@@ -35,12 +35,12 @@ namespace margelo::nitro::nitrokryptom {
    */
   struct HybridKeypair {
   public:
-    std::shared_ptr<ArrayBuffer> private     SWIFT_PRIVATE;
-    std::shared_ptr<ArrayBuffer> public     SWIFT_PRIVATE;
+    std::shared_ptr<ArrayBuffer> privateKey     SWIFT_PRIVATE;
+    std::shared_ptr<ArrayBuffer> publicKey     SWIFT_PRIVATE;
 
   public:
     HybridKeypair() = default;
-    explicit HybridKeypair(std::shared_ptr<ArrayBuffer> private, std::shared_ptr<ArrayBuffer> public): private(private), public(public) {}
+    explicit HybridKeypair(std::shared_ptr<ArrayBuffer> privateKey, std::shared_ptr<ArrayBuffer> publicKey): privateKey(privateKey), publicKey(publicKey) {}
   };
 
 } // namespace margelo::nitro::nitrokryptom
@@ -53,14 +53,14 @@ namespace margelo::nitro {
     static inline margelo::nitro::nitrokryptom::HybridKeypair fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
       jsi::Object obj = arg.asObject(runtime);
       return margelo::nitro::nitrokryptom::HybridKeypair(
-        JSIConverter<std::shared_ptr<ArrayBuffer>>::fromJSI(runtime, obj.getProperty(runtime, "private")),
-        JSIConverter<std::shared_ptr<ArrayBuffer>>::fromJSI(runtime, obj.getProperty(runtime, "public"))
+        JSIConverter<std::shared_ptr<ArrayBuffer>>::fromJSI(runtime, obj.getProperty(runtime, "privateKey")),
+        JSIConverter<std::shared_ptr<ArrayBuffer>>::fromJSI(runtime, obj.getProperty(runtime, "publicKey"))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::nitrokryptom::HybridKeypair& arg) {
       jsi::Object obj(runtime);
-      obj.setProperty(runtime, "private", JSIConverter<std::shared_ptr<ArrayBuffer>>::toJSI(runtime, arg.private));
-      obj.setProperty(runtime, "public", JSIConverter<std::shared_ptr<ArrayBuffer>>::toJSI(runtime, arg.public));
+      obj.setProperty(runtime, "privateKey", JSIConverter<std::shared_ptr<ArrayBuffer>>::toJSI(runtime, arg.privateKey));
+      obj.setProperty(runtime, "publicKey", JSIConverter<std::shared_ptr<ArrayBuffer>>::toJSI(runtime, arg.publicKey));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -71,8 +71,8 @@ namespace margelo::nitro {
       if (!nitro::isPlainObject(runtime, obj)) {
         return false;
       }
-      if (!JSIConverter<std::shared_ptr<ArrayBuffer>>::canConvert(runtime, obj.getProperty(runtime, "private"))) return false;
-      if (!JSIConverter<std::shared_ptr<ArrayBuffer>>::canConvert(runtime, obj.getProperty(runtime, "public"))) return false;
+      if (!JSIConverter<std::shared_ptr<ArrayBuffer>>::canConvert(runtime, obj.getProperty(runtime, "privateKey"))) return false;
+      if (!JSIConverter<std::shared_ptr<ArrayBuffer>>::canConvert(runtime, obj.getProperty(runtime, "publicKey"))) return false;
       return true;
     }
   };

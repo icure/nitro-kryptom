@@ -2,12 +2,12 @@ import { NitroModules } from 'react-native-nitro-modules'
 import { type Rsa, RsaEncryptionAlgorithmSpec } from './specs/Rsa.nitro'
 import { bufferToInt8Array, int8ArrayToBuffer } from './utils/HybridInterop'
 
-export declare enum RsaEncryptionAlgorithm {
+export enum RsaEncryptionAlgorithm {
   OaepWithSha1 = "OaepWithSha1",
   OaepWithSha256 = "OaepWithSha256",
 }
 
-export declare enum RsaSignatureAlgorithm {
+export enum RsaSignatureAlgorithm {
   PssWithSha256 = "PssWithSha256",
 }
 
@@ -49,7 +49,7 @@ function validateSignatureAlgorithm(key: XPrivateRsaKey | XPublicRsaKey) {
   }
 }
 
-export declare enum RsaKeySize {
+export enum RsaKeySize {
   Rsa2048 = 2048,
   Rsa4096 = 4096,
 }
@@ -99,11 +99,11 @@ export const RsaService: PartialXRsaService = {
     )
     return {
       private: {
-        privateKey: bufferToInt8Array(keypair.private),
+        privateKey: bufferToInt8Array(keypair.privateKey),
         algorithm: algorithm,
       },
       public: {
-        publicKey: bufferToInt8Array(keypair.public),
+        publicKey: bufferToInt8Array(keypair.publicKey),
         algorithm: algorithm,
       },
     }
