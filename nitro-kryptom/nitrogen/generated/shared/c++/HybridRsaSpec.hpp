@@ -61,6 +61,8 @@ namespace margelo::nitro::nitrokryptom {
       virtual std::shared_ptr<Promise<bool>> verify(const std::shared_ptr<ArrayBuffer>& signature, const std::shared_ptr<ArrayBuffer>& data, const std::shared_ptr<ArrayBuffer>& key) = 0;
       virtual std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> encrypt(RsaEncryptionAlgorithmSpec algorithm, const std::shared_ptr<ArrayBuffer>& data, const std::shared_ptr<ArrayBuffer>& publicKey) = 0;
       virtual std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> decrypt(RsaEncryptionAlgorithmSpec algorithm, const std::shared_ptr<ArrayBuffer>& data, const std::shared_ptr<ArrayBuffer>& privateKey) = 0;
+      virtual void checkValidPublic(const std::shared_ptr<ArrayBuffer>& publicKey) = 0;
+      virtual void checkValidPrivate(const std::shared_ptr<ArrayBuffer>& privateKey) = 0;
 
     protected:
       // Hybrid Setup

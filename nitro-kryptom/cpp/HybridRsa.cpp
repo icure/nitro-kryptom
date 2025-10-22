@@ -153,4 +153,12 @@ std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> HybridRsa::decrypt(RsaEnc
     });
 }
 
+void HybridRsa::checkValidPublic(const std::shared_ptr<ArrayBuffer>& publicKey) {
+    icure::nitrokryptom::rsa::loadPublicKey(publicKey);
+}
+
+void HybridRsa::checkValidPrivate(const std::shared_ptr<ArrayBuffer>& privateKey) {
+    icure::nitrokryptom::rsa::loadPrivateKey(privateKey);
+}
+
 }

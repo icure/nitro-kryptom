@@ -82,6 +82,68 @@ export interface PartialXRsaService {
 
 const hybridRsa = NitroModules.createHybridObject<Rsa>('Rsa')
 
+const PEM_PRIVATE_HEADER = "-----BEGIN PRIVATE KEY-----\n"
+const PEM_PRIVATE_FOOTER = "-----END PRIVATE KEY-----\n"
+const PEM_PUBLIC_HEADER = "-----BEGIN PUBLIC KEY-----\n"
+const PEM_PUBLIC_FOOTER = "-----END PUBLIC KEY-----\n"
+const textEncoder = new TextEncoder()
+const textDecoder = new TextDecoder()
+
+function base64Encode(bytes: Int8Array): string {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]!);
+  }
+  return btoa(binary);
+}
+
+function toPemString(bytes: Int8Array, header: string, footer: string): Int8Array {
+  const base64 = base64Encode(bytes);
+  const lines = base64.match(/.{1,64}/g) ?? [];
+  const pem = header + lines.join("\n") + "\n" + footer;
+  return new Int8Array(textEncoder.encode(pem));
+}
+
+function unwrapPem(key: Int8Array, header: string, footer: string): Int8Array {
+  const keyString = textDecoder.decode(key);
+
+  if (!keyString.startsWith(header)) {
+    throw new Error("Key does not start with expected pem header");
+  }
+  if (!keyString.endsWith(footer)) {
+    throw new Error("Key does not end with expected pem footer");
+  }
+
+  const base64 = keyString
+    .replace(header, "")
+    .replace(footer, "")
+    .replace(/\n/g, "");
+
+  const binary = atob(base64);
+  const bytes = new Int8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+  }
+
+  return bytes;
+}
+
+function wrapPkcs8ToPem(pkcs8: Int8Array): Int8Array {
+  return toPemString(pkcs8, PEM_PRIVATE_HEADER, PEM_PRIVATE_FOOTER);
+}
+
+function unwrapPkcs8Pem(pem: Int8Array): Int8Array {
+  return unwrapPem(pem, PEM_PRIVATE_HEADER, PEM_PRIVATE_FOOTER);
+}
+
+function wrapSpkiToPem(spki: Int8Array): Int8Array {
+  return toPemString(spki, PEM_PUBLIC_HEADER, PEM_PUBLIC_FOOTER);
+}
+
+function unwrapSpkiPem(pem: Int8Array): Int8Array {
+  return unwrapPem(pem, PEM_PUBLIC_HEADER, PEM_PUBLIC_FOOTER);
+}
+
 export const RsaService: PartialXRsaService = {
   async generateKeyPair(
     algorithm: RsaAlgorithm,
@@ -109,19 +171,25 @@ export const RsaService: PartialXRsaService = {
     }
   },
   exportPrivateKeyPkcs8(key: XPrivateRsaKey): Promise<Int8Array> {
-    return Promise.resolve(new Int8Array(key.privateKey))
+    return Promise.resolve(unwrapPkcs8Pem(key.privateKey))
   },
   exportPublicKeySpki(key: XPublicRsaKey): Promise<Int8Array> {
-    return Promise.resolve(new Int8Array(key.publicKey))
+    return Promise.resolve(unwrapSpkiPem(key.publicKey))
   },
   loadPrivateKeyPkcs8(
     algorithm: RsaAlgorithm,
     privateKeyPkcs8: Int8Array
   ): Promise<XPrivateRsaKey> {
     validateAlgorithm(algorithm)
+    const pem = wrapPkcs8ToPem(privateKeyPkcs8);
+    try {
+      hybridRsa.checkValidPrivate(int8ArrayToBuffer(pem));
+    } catch (e) {
+      throw new Error("Invalid pkcs8 key", { cause: e })
+    }
     return Promise.resolve({
       algorithm,
-      privateKey: new Int8Array(privateKeyPkcs8),
+      privateKey: pem,
     })
   },
   loadPublicKeySpki(
@@ -129,9 +197,15 @@ export const RsaService: PartialXRsaService = {
     publicKeySpki: Int8Array
   ): Promise<XPublicRsaKey> {
     validateAlgorithm(algorithm)
+    const pem = wrapSpkiToPem(publicKeySpki);
+    try {
+      hybridRsa.checkValidPublic(int8ArrayToBuffer(pem));
+    } catch (e) {
+      throw new Error("Invalid spki key", { cause: e })
+    }
     return Promise.resolve({
       algorithm,
-      publicKey: new Int8Array(publicKeySpki),
+      publicKey: pem,
     })
   },
   async sign(data: Int8Array, privateKey: XPrivateRsaKey): Promise<Int8Array> {

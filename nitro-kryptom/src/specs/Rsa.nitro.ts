@@ -33,4 +33,6 @@ export interface Rsa extends HybridObject<{ ios: 'c++'; android: 'c++' }> {
     data: ArrayBuffer,
     privateKey: ArrayBuffer
   ): Promise<ArrayBuffer>
+  checkValidPublic(publicKey: ArrayBuffer): void
+  checkValidPrivate(privateKey: ArrayBuffer): void
 }

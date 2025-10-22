@@ -19,6 +19,8 @@ namespace margelo::nitro::nitrokryptom {
       prototype.registerHybridMethod("verify", &HybridRsaSpec::verify);
       prototype.registerHybridMethod("encrypt", &HybridRsaSpec::encrypt);
       prototype.registerHybridMethod("decrypt", &HybridRsaSpec::decrypt);
+      prototype.registerHybridMethod("checkValidPublic", &HybridRsaSpec::checkValidPublic);
+      prototype.registerHybridMethod("checkValidPrivate", &HybridRsaSpec::checkValidPrivate);
     });
   }
 
