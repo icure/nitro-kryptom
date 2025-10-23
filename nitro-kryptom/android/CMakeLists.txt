@@ -8,7 +8,12 @@ set (CMAKE_CXX_STANDARD 20)
 # Define C++ library and add all sources
 add_library(${PACKAGE_NAME} SHARED
         src/main/cpp/cpp-adapter.cpp
+        ../cpp/Conversion.cpp
+        ../cpp/HybridAes.cpp
         ../cpp/HybridDigest.cpp
+        ../cpp/HybridHmac.cpp
+        ../cpp/HybridRsa.cpp
+        ../cpp/HybridStrongRandom.cpp
 )
 
 # Add Nitrogen specs :)
