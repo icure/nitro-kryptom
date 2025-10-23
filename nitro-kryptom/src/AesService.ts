@@ -18,24 +18,11 @@ export interface XAesKey {
 }
 
 export interface XAesService {
-  generateKey(
-    algorithm: AesAlgorithm,
-    size: AesKeySize
-  ): Promise<XAesKey>
+  generateKey(algorithm: AesAlgorithm, size: AesKeySize): Promise<XAesKey>
   exportKey(key: XAesKey): Promise<Int8Array>
-  loadKey(
-    algorithm: AesAlgorithm,
-    bytes: Int8Array
-  ): Promise<XAesKey>
-  encrypt(
-    data: Int8Array,
-    key: XAesKey,
-    iv?: Int8Array
-  ): Promise<Int8Array>
-  decrypt(
-    ivAndEncryptedData: Int8Array,
-    key: XAesKey
-  ): Promise<Int8Array>
+  loadKey(algorithm: AesAlgorithm, bytes: Int8Array): Promise<XAesKey>
+  encrypt(data: Int8Array, key: XAesKey, iv?: Int8Array): Promise<Int8Array>
+  decrypt(ivAndEncryptedData: Int8Array, key: XAesKey): Promise<Int8Array>
 }
 
 const hybridAes = NitroModules.createHybridObject<Aes>('Aes')
@@ -44,10 +31,7 @@ export const AesService: XAesService = {
   generateKey(algorithm: AesAlgorithm, size: AesKeySize): Promise<XAesKey> {
     if (algorithm !== AesAlgorithm.AesCbcPkcs7)
       throw new Error(`Unsupported/invalid AES algorithm ${algorithm}`)
-    if (
-      size !== AesKeySize.Aes128 &&
-      size !== AesKeySize.Aes256
-    )
+    if (size !== AesKeySize.Aes128 && size !== AesKeySize.Aes256)
       throw new Error(`Unsupported/invalid AES key size ${size}`)
     const key = new Int8Array(size)
     hybridStrongRandom.fillPrivate(key.buffer)
@@ -63,7 +47,9 @@ export const AesService: XAesService = {
       bytes.byteLength * 8 !== AesKeySize.Aes128 &&
       bytes.byteLength * 8 !== AesKeySize.Aes256
     )
-      throw new Error(`Unsupported/invalid AES key size ${bytes.byteLength * 8}`)
+      throw new Error(
+        `Unsupported/invalid AES key size ${bytes.byteLength * 8}`
+      )
     return Promise.resolve({
       aesKey: new Int8Array(bytes),
       algorithm: algorithm,
@@ -74,9 +60,10 @@ export const AesService: XAesService = {
     key: XAesKey,
     iv?: Int8Array
   ): Promise<Int8Array> {
-    if (key.algorithm !== AesAlgorithm.AesCbcPkcs7) throw new Error(
-      `Unsupported/invalid AES algorithm ${key.algorithm} in key`
-    )
+    if (key.algorithm !== AesAlgorithm.AesCbcPkcs7)
+      throw new Error(
+        `Unsupported/invalid AES algorithm ${key.algorithm} in key`
+      )
     const dataBuffer = int8ArrayToBuffer(data)
     const keyBuffer = int8ArrayToBuffer(key.aesKey)
     const ivBuffer = iv != null ? int8ArrayToBuffer(iv) : undefined
@@ -87,9 +74,10 @@ export const AesService: XAesService = {
     ivAndEncryptedData: Int8Array,
     key: XAesKey
   ): Promise<Int8Array> {
-    if (key.algorithm !== AesAlgorithm.AesCbcPkcs7) throw new Error(
-      `Unsupported/invalid AES algorithm ${key.algorithm} in key`
-    )
+    if (key.algorithm !== AesAlgorithm.AesCbcPkcs7)
+      throw new Error(
+        `Unsupported/invalid AES algorithm ${key.algorithm} in key`
+      )
     const ivAndEncryptedDataBuffer = int8ArrayToBuffer(ivAndEncryptedData)
     const keyBuffer = int8ArrayToBuffer(key.aesKey)
     const res = await hybridAes.decrypt(ivAndEncryptedDataBuffer, keyBuffer)

@@ -2,11 +2,12 @@ import { NitroModules } from 'react-native-nitro-modules'
 import type { StrongRandom } from './specs/StrongRandom.nitro'
 
 export interface PartialNitroKryptomXStrongRandom {
-  randomBytes(length: number): Int8Array;
-  fill(array: Int8Array): void;
+  randomBytes(length: number): Int8Array
+  fill(array: Int8Array): void
 }
 
-export const hybridStrongRandom = NitroModules.createHybridObject<StrongRandom>("StrongRandom")
+export const hybridStrongRandom =
+  NitroModules.createHybridObject<StrongRandom>('StrongRandom')
 
 export const StrongRandomService: PartialNitroKryptomXStrongRandom = {
   randomBytes(length: number): Int8Array {
@@ -22,5 +23,5 @@ export const StrongRandomService: PartialNitroKryptomXStrongRandom = {
       hybridStrongRandom.fill(newBuffer.buffer)
       array.set(newBuffer)
     }
-  }
+  },
 }

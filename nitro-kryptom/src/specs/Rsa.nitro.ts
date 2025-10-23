@@ -6,7 +6,7 @@ export enum RsaEncryptionAlgorithmSpec {
 }
 
 export interface HybridKeypair {
-  privateKey: ArrayBuffer,
+  privateKey: ArrayBuffer
   publicKey: ArrayBuffer
 }
 

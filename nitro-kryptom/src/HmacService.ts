@@ -4,29 +4,30 @@ import { hybridStrongRandom } from './StrongRandomService'
 import { type Hmac, HmacAlgorithmHybridSpec } from './specs/Hmac.nitro'
 
 export enum HmacAlgorithm {
-  HmacSha512 = "HmacSha512",
-  HmacSha256 = "HmacSha256",
+  HmacSha512 = 'HmacSha512',
+  HmacSha256 = 'HmacSha256',
 }
 
 export interface XHmacKey {
-  readonly hmacKey: Int8Array;
-  readonly keySize: number;
-  readonly algorithm: HmacAlgorithm;
+  readonly hmacKey: Int8Array
+  readonly keySize: number
+  readonly algorithm: HmacAlgorithm
 }
 
 export interface XHmacService {
-  generateKey(algorithm: HmacAlgorithm, keySize?: number): Promise<XHmacKey>;
-  exportKey(key: XHmacKey): Promise<Int8Array>;
-  loadKey(algorithm: HmacAlgorithm, bytes: Int8Array): Promise<XHmacKey>;
-  sign(data: Int8Array, key: XHmacKey): Promise<Int8Array>;
-  verify(signature: Int8Array, data: Int8Array, key: XHmacKey): Promise<boolean>;
+  generateKey(algorithm: HmacAlgorithm, keySize?: number): Promise<XHmacKey>
+  exportKey(key: XHmacKey): Promise<Int8Array>
+  loadKey(algorithm: HmacAlgorithm, bytes: Int8Array): Promise<XHmacKey>
+  sign(data: Int8Array, key: XHmacKey): Promise<Int8Array>
+  verify(signature: Int8Array, data: Int8Array, key: XHmacKey): Promise<boolean>
 }
 
 const hmacSha256KeySizeInfo = { minKeySize: 32, recommendedKeySize: 64 }
 const hmacSha512KeySizeInfo = { minKeySize: 64, recommendedKeySize: 128 }
-function validateAndGetAlgorithmKeySizeInfo(
-  algorithm: HmacAlgorithm
-): { minKeySize: number, recommendedKeySize: number } {
+function validateAndGetAlgorithmKeySizeInfo(algorithm: HmacAlgorithm): {
+  minKeySize: number
+  recommendedKeySize: number
+} {
   switch (algorithm) {
     case HmacAlgorithm.HmacSha256:
       return hmacSha256KeySizeInfo
