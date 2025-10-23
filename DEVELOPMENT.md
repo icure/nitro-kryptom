@@ -101,11 +101,29 @@ adb install app/build/outputs/apk/release/app-release.apk
 
 ## Design notes
 
+### Copy kotlin arrays immediately
+
 If we have to implement kotlin methods that return an ArrayBuffer, the js interface should immediately copy the arraybuffer result coming fom native into a different arraybuffer.
 
 If we don't do this it seems to mess with the garbage collection and can crash the app: in a silly benchmark I was keeping an array of 10k arraybuffer, which could be garbage collected after each benchmark, but after running a few times in a row the app was crashing due to issues with JNI.
 
 Switching to a system were I was immediately copying the array coming from native and then keeping only the copied arraybuffers in the array of 10k elements seemed to have solved the issue.
+
+### Careful using arraybuffers in promises
+
+JS can garbage collect arraybuffers while they are in use by c++ Promise::async lambdas, and you might need to copy them before the async method (https://nitro.margelo.com/docs/types/array-buffers).
+
+Note that even the following is not safe:
+
+```javascript
+function (arraybuffer) {
+  const res = await hybrid.useArrayBuffer(arraybuffer);
+  // Technically arraybuffer is in scope but since we are not using it some js engines may have already garbage collected...
+  return res;
+}
+```
+
+To minimize number of copies we are currently using Promise::asnyc only for RSA. Other cryptographic methods should be fast enough, so we are returning Promise::resolved after calculating the result synchronously.
 
 ## Troubleshooting
 

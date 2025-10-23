@@ -1,7 +1,7 @@
 {
   "name": "nitro-kryptom",
-  "version": "0.0.8",
-  "description": "nitro-kryptom",
+  "version": "0.1.0",
+  "description": "Nitro module providing a 'Kryptom' crypto service from react-native",
   "main": "lib/index",
   "module": "lib/index",
   "types": "lib/index.d.ts",
@@ -39,18 +39,16 @@
   },
   "keywords": [
     "react-native",
-    "nitro"
+    "nitro",
+    "cryptography"
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/mrousavy/nitro.git"
+    "url": "git+https://github.com/icure/nitro-kryptom"
   },
-  "author": "Marc Rousavy <me@mrousavy.com> (https://github.com/mrousavy)",
+  "author": "Icure",
   "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/mrousavy/nitro/issues"
-  },
-  "homepage": "https://github.com/mrousavy/nitro#readme",
+  "homepage": "https://docs.icure.com/",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
   },

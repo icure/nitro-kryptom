@@ -1,11 +1,8 @@
 import { Image } from 'expo-image';
-import { Button, Platform, StyleSheet } from 'react-native';
-import { NitroKryptom } from 'nitro-kryptom'
-import { HelloWave } from '@/components/hello-wave';
+import { Button, StyleSheet } from 'react-native';
+import { demo } from '../kryptom-demo/kryptom-lib.mjs';
+import { nitroKryptomCryptoService } from 'nitro-kryptom';
 import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
 
 export default function HomeScreen() {
   return (
@@ -17,92 +14,11 @@ export default function HomeScreen() {
           style={styles.reactLogo}
         />
       }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
-
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-      <Button title="AAAA" onPress={() => { wtf() }}/>
+      <Button title="Run demo" onPress={() => {
+        demo(nitroKryptomCryptoService)
+      }}/>
     </ParallaxScrollView>
   );
-}
-
-export async function wtf() {
-  const startTime = performance.now()
-  const results: Int8Array[] = []
-  const justfuckitup = []
-  for (let i = 0; i < 10_000; i++) {
-    if (i % 100 === 0) console.log(i)
-    const res: ArrayBuffer = NitroKryptom.rawSha256(numToUint8Array(i).buffer)
-    justfuckitup.push(res)
-    const copy = new Int8Array(new ArrayBuffer(res.byteLength))
-    copy.set(new Int8Array(res))
-    results.push(copy) // Important to put copies in the results or else it seems like there are issues with garbage collection
-  }
-  console.log(performance.now() - startTime)
-}
-
-function numToUint8Array(num: number) {
-  let arr = new Int8Array(8);
-
-  for (let i = 0; i < 8; i++) {
-    arr[i] = num % 256;
-    num = Math.floor(num / 256);
-  }
-
-  return arr;
 }
 
 const styles = StyleSheet.create({
