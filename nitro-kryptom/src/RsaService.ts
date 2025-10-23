@@ -90,9 +90,10 @@ const textEncoder = new TextEncoder()
 const textDecoder = new TextDecoder()
 
 function base64Encode(bytes: Int8Array): string {
+  const asUbytes = new Uint8Array(bytes.buffer);
   let binary = "";
-  for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i]!);
+  for (let i = 0; i < asUbytes.length; i++) {
+    binary += String.fromCharCode(asUbytes[i]!);
   }
   return btoa(binary);
 }
@@ -121,8 +122,9 @@ function unwrapPem(key: Int8Array, header: string, footer: string): Int8Array {
 
   const binary = atob(base64);
   const bytes = new Int8Array(binary.length);
+  const view = new Uint8Array(bytes.buffer);
   for (let i = 0; i < binary.length; i++) {
-      bytes[i] = binary.charCodeAt(i);
+      view[i] = binary.charCodeAt(i);
   }
 
   return bytes;

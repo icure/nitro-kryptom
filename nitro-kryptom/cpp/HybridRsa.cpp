@@ -12,32 +12,31 @@ namespace icure::nitrokryptom::rsa {
 std::shared_ptr<margelo::nitro::ArrayBuffer> exportKey(EVP_PKEY* key, int (*writeToBio)(EVP_PKEY*, BIO*)) {
     std::unique_ptr<BIO, decltype(&BIO_free_all)> bio(BIO_new(BIO_s_secmem()), BIO_free_all);
     if (writeToBio(key, bio.get()) != 1) throw std::runtime_error("PEM_write_bio PKCS8PrivateKey/PEM_write_bio_PUBKEY failed");
-    uint8_t *biostart = nullptr;
-    size_t len = BIO_get_mem_ptr(bio.get(), &biostart);
-    if (biostart == nullptr || len <= 0) throw std::runtime_error("Couldn't retrieve bio mem info");
-    uint8_t *resBuffer = new uint8_t[len];
-    memcpy(resBuffer, biostart, len);
-    return std::make_shared<margelo::nitro::NativeArrayBuffer>(resBuffer, len, [=]() { delete[] resBuffer; });
+    BUF_MEM* bptr = nullptr;
+    if (BIO_get_mem_ptr(bio.get(), &bptr) != 1 || bptr == nullptr || bptr->length <= 0) throw std::runtime_error("Couldn't retrieve bio mem info");
+    uint8_t *resBuffer = new uint8_t[bptr->length];
+    memcpy(resBuffer, bptr->data, bptr->length);
+    return std::make_shared<margelo::nitro::NativeArrayBuffer>(resBuffer, bptr->length, [=]() { delete[] resBuffer; });
 }
 
-std::unique_ptr<EVP_PKEY, decltype(&EVP_PKEY_free)> loadKey(std::shared_ptr<margelo::nitro::ArrayBuffer> key, EVP_PKEY *(*loadKey)(BIO* out, EVP_PKEY **x, pem_password_cb *cb, void *u)) {
+std::shared_ptr<EVP_PKEY> loadKey(std::shared_ptr<margelo::nitro::ArrayBuffer> key, EVP_PKEY *(*loadKey)(BIO* out, EVP_PKEY **x, pem_password_cb *cb, void *u)) {
     BIO* bio = BIO_new_mem_buf(key->data(), conversions::safe_size_to_int(key->size()));
-    if (bio == nullptr) throw new std::runtime_error("Failed to load arraybuffer as bio");
+    if (bio == nullptr) throw std::runtime_error("Failed to load arraybuffer as bio");
     EVP_PKEY* imported = loadKey(bio, nullptr, nullptr, nullptr);
     BIO_free(bio);
     if (imported != nullptr) {
-        return std::unique_ptr<EVP_PKEY, decltype(&EVP_PKEY_free)>(imported, EVP_PKEY_free);
+        return std::shared_ptr<EVP_PKEY>(imported, EVP_PKEY_free);
 
     } else {
         throw std::runtime_error("Failed to load key");
     }
 }
 
-std::unique_ptr<EVP_PKEY, decltype(&EVP_PKEY_free)> loadPrivateKey(std::shared_ptr<margelo::nitro::ArrayBuffer> key) {
+std::shared_ptr<EVP_PKEY> loadPrivateKey(std::shared_ptr<margelo::nitro::ArrayBuffer> key) {
     return loadKey(key, PEM_read_bio_PrivateKey);
 }
 
-std::unique_ptr<EVP_PKEY, decltype(&EVP_PKEY_free)> loadPublicKey(std::shared_ptr<margelo::nitro::ArrayBuffer> key) {
+std::shared_ptr<EVP_PKEY> loadPublicKey(std::shared_ptr<margelo::nitro::ArrayBuffer> key) {
     return loadKey(key, PEM_read_bio_PUBKEY);
 }
 
@@ -73,7 +72,8 @@ std::shared_ptr<Promise<HybridKeypair>> HybridRsa::generateKeypair(double keySiz
 
 std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> HybridRsa::sign(const std::shared_ptr<ArrayBuffer>& data, const std::shared_ptr<ArrayBuffer>& key) {
     const std::shared_ptr<ArrayBuffer> owningData = data->isOwner() ? data : ArrayBuffer::copy(data);
-    return Promise<std::shared_ptr<ArrayBuffer>>::async([loadedKey = icure::nitrokryptom::rsa::loadPrivateKey(key), owningData]() -> std::shared_ptr<ArrayBuffer> {
+    const std::shared_ptr<EVP_PKEY> loadedKey = icure::nitrokryptom::rsa::loadPrivateKey(key);
+    return Promise<std::shared_ptr<ArrayBuffer>>::async([loadedKey = std::move(loadedKey), owningData]() -> std::shared_ptr<ArrayBuffer> {
         std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> ctx(EVP_MD_CTX_new(), EVP_MD_CTX_free);
         if (ctx == nullptr) throw std::runtime_error("Failed to initialize context");
         if (EVP_DigestSignInit(ctx.get(), nullptr, EVP_sha256(), nullptr, loadedKey.get()) != 1) throw std::runtime_error("EVP_DigestSignInit failed");
@@ -95,7 +95,8 @@ std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> HybridRsa::sign(const std
 std::shared_ptr<Promise<bool>> HybridRsa::verify(const std::shared_ptr<ArrayBuffer>& signature, const std::shared_ptr<ArrayBuffer>& data, const std::shared_ptr<ArrayBuffer>& key) {
     const std::shared_ptr<ArrayBuffer> owningData = data->isOwner() ? data : ArrayBuffer::copy(data);
     const std::shared_ptr<ArrayBuffer> owningSignature = signature->isOwner() ? signature : ArrayBuffer::copy(signature);
-    return Promise<bool>::async([loadedKey = icure::nitrokryptom::rsa::loadPublicKey(key), owningData, owningSignature]() -> bool {
+    const std::shared_ptr<EVP_PKEY> loadedKey = icure::nitrokryptom::rsa::loadPublicKey(key);
+    return Promise<bool>::async([loadedKey, owningData, owningSignature]() -> bool {
         std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> ctx(EVP_MD_CTX_new(), EVP_MD_CTX_free);
         if (ctx == nullptr) throw std::runtime_error("Failed to initialize context");
         if (EVP_DigestVerifyInit(ctx.get(), nullptr, EVP_sha256(), nullptr, loadedKey.get()) != 1) throw std::runtime_error("EVP_DigestVerifyInit failed");
@@ -117,11 +118,12 @@ std::shared_ptr<Promise<bool>> HybridRsa::verify(const std::shared_ptr<ArrayBuff
 
 std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> HybridRsa::encrypt(RsaEncryptionAlgorithmSpec algorithm, const std::shared_ptr<ArrayBuffer>& data, const std::shared_ptr<ArrayBuffer>& publicKey) {
     const std::shared_ptr<ArrayBuffer> owningData = data->isOwner() ? data : ArrayBuffer::copy(data);
-    return Promise<std::shared_ptr<ArrayBuffer>>::async([loadedKey = icure::nitrokryptom::rsa::loadPublicKey(publicKey), owningData, algorithm]() -> std::shared_ptr<ArrayBuffer> {
+    const std::shared_ptr<EVP_PKEY> loadedKey = icure::nitrokryptom::rsa::loadPublicKey(publicKey);
+    return Promise<std::shared_ptr<ArrayBuffer>>::async([loadedKey, owningData, algorithm]() -> std::shared_ptr<ArrayBuffer> {
         std::unique_ptr<EVP_PKEY_CTX, decltype(&EVP_PKEY_CTX_free)> ctx(EVP_PKEY_CTX_new(loadedKey.get(), nullptr), EVP_PKEY_CTX_free);
         if (ctx == nullptr) throw std::runtime_error("Failed to initialize context");
         if (EVP_PKEY_encrypt_init(ctx.get()) != 1) throw std::runtime_error("EVP_PKEY_encrypt_init failed");
-        if (EVP_PKEY_CTX_set_rsa_padding(ctx.get(), RSA_PKCS1_PADDING) != 1) throw std::runtime_error("EVP_PKEY_CTX_set_rsa_padding failed");
+        if (EVP_PKEY_CTX_set_rsa_padding(ctx.get(), RSA_PKCS1_OAEP_PADDING) != 1) throw std::runtime_error("EVP_PKEY_CTX_set_rsa_padding failed");
         if (EVP_PKEY_CTX_set_rsa_oaep_md(ctx.get(), icure::nitrokryptom::rsa::getRsaOaepMd(algorithm)) != 1) throw std::runtime_error("EVP_PKEY_CTX_set_rsa_oaep_md failed");
         size_t outlen = 0;
         if (EVP_PKEY_encrypt(ctx.get(), nullptr, &outlen, owningData->data(), owningData->size()) != 1) throw std::runtime_error("EVP_PKEY_encrypt (get size) failed");
@@ -136,11 +138,12 @@ std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> HybridRsa::encrypt(RsaEnc
 
 std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> HybridRsa::decrypt(RsaEncryptionAlgorithmSpec algorithm, const std::shared_ptr<ArrayBuffer>& data, const std::shared_ptr<ArrayBuffer>& privateKey) {
     const std::shared_ptr<ArrayBuffer> owningData = data->isOwner() ? data : ArrayBuffer::copy(data);
-    return Promise<std::shared_ptr<ArrayBuffer>>::async([loadedKey = icure::nitrokryptom::rsa::loadPrivateKey(privateKey), owningData, algorithm]() -> std::shared_ptr<ArrayBuffer> {
+    const std::shared_ptr<EVP_PKEY> loadedKey = icure::nitrokryptom::rsa::loadPrivateKey(privateKey);
+    return Promise<std::shared_ptr<ArrayBuffer>>::async([loadedKey, owningData, algorithm]() -> std::shared_ptr<ArrayBuffer> {
         std::unique_ptr<EVP_PKEY_CTX, decltype(&EVP_PKEY_CTX_free)> ctx(EVP_PKEY_CTX_new(loadedKey.get(), nullptr), EVP_PKEY_CTX_free);
         if (ctx == nullptr) throw std::runtime_error("Failed to initialize context");
         if (EVP_PKEY_decrypt_init(ctx.get()) != 1) throw std::runtime_error("EVP_PKEY_decrypt_init failed");
-        if (EVP_PKEY_CTX_set_rsa_padding(ctx.get(), RSA_PKCS1_PADDING) != 1) throw std::runtime_error("EVP_PKEY_CTX_set_rsa_padding failed");
+        if (EVP_PKEY_CTX_set_rsa_padding(ctx.get(), RSA_PKCS1_OAEP_PADDING) != 1) throw std::runtime_error("EVP_PKEY_CTX_set_rsa_padding failed");
         if (EVP_PKEY_CTX_set_rsa_oaep_md(ctx.get(), icure::nitrokryptom::rsa::getRsaOaepMd(algorithm)) != 1) throw std::runtime_error("EVP_PKEY_CTX_set_rsa_oaep_md failed");
         size_t outlen = 0;
         if (EVP_PKEY_decrypt(ctx.get(), nullptr, &outlen, owningData->data(), owningData->size()) != 1) throw std::runtime_error("EVP_PKEY_decrypt (get size) failed");
