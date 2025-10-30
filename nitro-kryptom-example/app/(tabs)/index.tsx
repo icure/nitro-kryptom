@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { Button, StyleSheet } from 'react-native';
 import { demo } from '../kryptom-demo/kryptom-lib.mjs';
-import { nitroKryptomCryptoService } from 'nitro-kryptom';
+import { nitroKryptomCryptoService } from '@icure/nitro-kryptom';
 import ParallaxScrollView from '@/components/parallax-scroll-view';
 
 export default function HomeScreen() {

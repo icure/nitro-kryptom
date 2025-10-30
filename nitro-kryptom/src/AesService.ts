@@ -33,7 +33,7 @@ export const AesService: XAesService = {
       throw new Error(`Unsupported/invalid AES algorithm ${algorithm}`)
     if (size !== AesKeySize.Aes128 && size !== AesKeySize.Aes256)
       throw new Error(`Unsupported/invalid AES key size ${size}`)
-    const key = new Int8Array(size)
+    const key = new Int8Array(size / 8)
     hybridStrongRandom.fillPrivate(key.buffer)
     return Promise.resolve({ aesKey: key, algorithm: algorithm })
   },

@@ -39,7 +39,7 @@ var imul = Math.imul;
 function readAtMostTo$default(sink, startIndex, endIndex, $super) {
   startIndex = startIndex === VOID ? 0 : startIndex;
   endIndex = endIndex === VOID ? sink.length : endIndex;
-  return $super === VOID ? this.ab(sink, startIndex, endIndex) : $super.ab.call(this, sink, startIndex, endIndex);
+  return $super === VOID ? this.ob(sink, startIndex, endIndex) : $super.ob.call(this, sink, startIndex, endIndex);
 }
 initMetadataForInterface(Source, 'Source');
 initMetadataForClass(Buffer, 'Buffer', Buffer, VOID, [Source]);
@@ -76,20 +76,20 @@ function _init_properties__Util_kt__g8tcl9() {
   }
 }
 function Buffer() {
-  this.sa_1 = null;
-  this.ta_1 = null;
-  this.ua_1 = new Long(0, 0);
+  this.gb_1 = null;
+  this.hb_1 = null;
+  this.ib_1 = new Long(0, 0);
 }
 protoOf(Buffer).s = function () {
-  return this.ua_1;
+  return this.ib_1;
 };
-protoOf(Buffer).va = function () {
+protoOf(Buffer).jb = function () {
   return this;
 };
-protoOf(Buffer).wa = function () {
+protoOf(Buffer).kb = function () {
   return equalsLong(this.s(), new Long(0, 0));
 };
-protoOf(Buffer).xa = function (byteCount) {
+protoOf(Buffer).lb = function (byteCount) {
   // Inline function 'kotlin.require' call
   if (!(compare(byteCount, new Long(0, 0)) >= 0)) {
     var message = 'byteCount: ' + byteCount.toString();
@@ -99,7 +99,7 @@ protoOf(Buffer).xa = function (byteCount) {
     throw EOFException_init_$Create$_0("Buffer doesn't contain required number of bytes (size: " + this.s().toString() + ', required: ' + byteCount.toString() + ')');
   }
 };
-protoOf(Buffer).ya = function (byteCount) {
+protoOf(Buffer).mb = function (byteCount) {
   // Inline function 'kotlin.require' call
   if (!(compare(byteCount, new Long(0, 0)) >= 0)) {
     var message = 'byteCount: ' + byteCount.toString() + ' < 0';
@@ -107,14 +107,14 @@ protoOf(Buffer).ya = function (byteCount) {
   }
   return compare(this.s(), byteCount) >= 0;
 };
-protoOf(Buffer).za = function () {
+protoOf(Buffer).nb = function () {
   return Unit_instance;
 };
-protoOf(Buffer).ab = function (sink, startIndex, endIndex) {
+protoOf(Buffer).ob = function (sink, startIndex, endIndex) {
   // Inline function 'kotlinx.io.checkBounds' call
   var size = sink.length;
   checkBounds(fromInt(size), fromInt(startIndex), fromInt(endIndex));
-  var tmp0_elvis_lhs = this.sa_1;
+  var tmp0_elvis_lhs = this.gb_1;
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return -1;
@@ -126,36 +126,36 @@ protoOf(Buffer).ab = function (sink, startIndex, endIndex) {
   // Inline function 'kotlin.comparisons.minOf' call
   var b = s.s();
   var toCopy = Math.min(tmp0, b);
-  s.ib(sink, startIndex, startIndex + toCopy | 0);
-  this.ua_1 = subtract(this.ua_1, fromInt(toCopy));
+  s.wb(sink, startIndex, startIndex + toCopy | 0);
+  this.ib_1 = subtract(this.ib_1, fromInt(toCopy));
   if (isEmpty(s)) {
-    this.jb();
+    this.xb();
   }
   return toCopy;
 };
-protoOf(Buffer).lb = function (minimumCapacity) {
+protoOf(Buffer).zb = function (minimumCapacity) {
   // Inline function 'kotlin.require' call
   if (!(minimumCapacity >= 1 && minimumCapacity <= 8192)) {
     var message = 'unexpected capacity (' + minimumCapacity + '), should be in range [1, 8192]';
     throw IllegalArgumentException_init_$Create$(toString(message));
   }
-  if (this.ta_1 == null) {
-    var result = SegmentPool_instance.ob();
-    this.sa_1 = result;
-    this.ta_1 = result;
+  if (this.hb_1 == null) {
+    var result = SegmentPool_instance.cc();
+    this.gb_1 = result;
+    this.hb_1 = result;
     return result;
   }
-  var t = ensureNotNull(this.ta_1);
-  if ((t.db_1 + minimumCapacity | 0) > 8192 || !t.fb_1) {
-    var newTail = t.pb(SegmentPool_instance.ob());
-    this.ta_1 = newTail;
+  var t = ensureNotNull(this.hb_1);
+  if ((t.rb_1 + minimumCapacity | 0) > 8192 || !t.tb_1) {
+    var newTail = t.dc(SegmentPool_instance.cc());
+    this.hb_1 = newTail;
     return newTail;
   }
   return t;
 };
-protoOf(Buffer).qb = function (byte) {
-  this.lb(1).rb(byte);
-  this.ua_1 = add(this.ua_1, new Long(1, 0));
+protoOf(Buffer).ec = function (byte) {
+  this.zb(1).fc(byte);
+  this.ib_1 = add(this.ib_1, new Long(1, 0));
 };
 protoOf(Buffer).toString = function () {
   if (equalsLong(this.s(), new Long(0, 0)))
@@ -170,7 +170,7 @@ protoOf(Buffer).toString = function () {
   var builder = StringBuilder_init_$Create$(imul(len, 2) + (compare(this.s(), fromInt(maxPrintableBytes)) > 0 ? 1 : 0) | 0);
   var bytesWritten = 0;
   // Inline function 'kotlinx.io.unsafe.UnsafeBufferOperations.forEachSegment' call
-  var curr = this.sa_1;
+  var curr = this.gb_1;
   while (!(curr == null)) {
     var tmp0 = get_SegmentReadContextImpl();
     var segment = curr;
@@ -178,7 +178,7 @@ protoOf(Buffer).toString = function () {
     while (bytesWritten < len && idx < segment.s()) {
       var _unary__edvuaz = idx;
       idx = _unary__edvuaz + 1 | 0;
-      var b_0 = tmp0.sb(segment, _unary__edvuaz);
+      var b_0 = tmp0.gc(segment, _unary__edvuaz);
       bytesWritten = bytesWritten + 1 | 0;
       var tmp = get_HEX_DIGIT_CHARS();
       // Inline function 'kotlinx.io.shr' call
@@ -189,126 +189,126 @@ protoOf(Buffer).toString = function () {
       var tmp$ret$3 = b_0 & 15;
       tmp_0.h4(tmp_1[tmp$ret$3]);
     }
-    curr = curr.gb_1;
+    curr = curr.ub_1;
   }
   if (compare(this.s(), fromInt(maxPrintableBytes)) > 0) {
     builder.h4(_Char___init__impl__6a9atx(8230));
   }
   return 'Buffer(size=' + this.s().toString() + ' hex=' + builder.toString() + ')';
 };
-protoOf(Buffer).jb = function () {
-  var oldHead = ensureNotNull(this.sa_1);
-  var nextHead = oldHead.gb_1;
-  this.sa_1 = nextHead;
+protoOf(Buffer).xb = function () {
+  var oldHead = ensureNotNull(this.gb_1);
+  var nextHead = oldHead.ub_1;
+  this.gb_1 = nextHead;
   if (nextHead == null) {
-    this.ta_1 = null;
+    this.hb_1 = null;
   } else {
-    nextHead.hb_1 = null;
+    nextHead.vb_1 = null;
   }
-  oldHead.gb_1 = null;
-  SegmentPool_instance.tb(oldHead);
+  oldHead.ub_1 = null;
+  SegmentPool_instance.hc(oldHead);
 };
-protoOf(Buffer).ub = function () {
-  var oldTail = ensureNotNull(this.ta_1);
-  var newTail = oldTail.hb_1;
-  this.ta_1 = newTail;
+protoOf(Buffer).ic = function () {
+  var oldTail = ensureNotNull(this.hb_1);
+  var newTail = oldTail.vb_1;
+  this.hb_1 = newTail;
   if (newTail == null) {
-    this.sa_1 = null;
+    this.gb_1 = null;
   } else {
-    newTail.gb_1 = null;
+    newTail.ub_1 = null;
   }
-  oldTail.hb_1 = null;
-  SegmentPool_instance.tb(oldTail);
+  oldTail.vb_1 = null;
+  SegmentPool_instance.hc(oldTail);
 };
 function Segment_init_$Init$($this) {
   Segment.call($this);
-  $this.bb_1 = new Int8Array(8192);
-  $this.fb_1 = true;
-  $this.eb_1 = null;
+  $this.pb_1 = new Int8Array(8192);
+  $this.tb_1 = true;
+  $this.sb_1 = null;
   return $this;
 }
 function Segment_init_$Create$() {
   return Segment_init_$Init$(objectCreate(protoOf(Segment)));
 }
 function Companion() {
-  this.vb_1 = 8192;
-  this.wb_1 = 1024;
+  this.jc_1 = 8192;
+  this.kc_1 = 1024;
 }
-protoOf(Companion).xb = function () {
+protoOf(Companion).lc = function () {
   return Segment_init_$Create$();
 };
 var Companion_instance;
 function Companion_getInstance() {
   return Companion_instance;
 }
-protoOf(Segment).pb = function (segment) {
-  segment.hb_1 = this;
-  segment.gb_1 = this.gb_1;
-  if (!(this.gb_1 == null)) {
-    ensureNotNull(this.gb_1).hb_1 = segment;
+protoOf(Segment).dc = function (segment) {
+  segment.vb_1 = this;
+  segment.ub_1 = this.ub_1;
+  if (!(this.ub_1 == null)) {
+    ensureNotNull(this.ub_1).vb_1 = segment;
   }
-  this.gb_1 = segment;
+  this.ub_1 = segment;
   return segment;
 };
-protoOf(Segment).rb = function (byte) {
-  var _unary__edvuaz = this.db_1;
-  this.db_1 = _unary__edvuaz + 1 | 0;
-  this.bb_1[_unary__edvuaz] = byte;
+protoOf(Segment).fc = function (byte) {
+  var _unary__edvuaz = this.rb_1;
+  this.rb_1 = _unary__edvuaz + 1 | 0;
+  this.pb_1[_unary__edvuaz] = byte;
 };
-protoOf(Segment).ib = function (dst, dstStartOffset, dstEndOffset) {
+protoOf(Segment).wb = function (dst, dstStartOffset, dstEndOffset) {
   var len = dstEndOffset - dstStartOffset | 0;
-  var tmp0 = this.bb_1;
-  var tmp6 = this.cb_1;
+  var tmp0 = this.pb_1;
+  var tmp6 = this.qb_1;
   // Inline function 'kotlin.collections.copyInto' call
-  var endIndex = this.cb_1 + len | 0;
+  var endIndex = this.qb_1 + len | 0;
   // Inline function 'kotlin.js.unsafeCast' call
   // Inline function 'kotlin.js.asDynamic' call
   var tmp = tmp0;
   // Inline function 'kotlin.js.unsafeCast' call
   // Inline function 'kotlin.js.asDynamic' call
   arrayCopy(tmp, dst, dstStartOffset, tmp6, endIndex);
-  this.cb_1 = this.cb_1 + len | 0;
+  this.qb_1 = this.qb_1 + len | 0;
 };
 protoOf(Segment).s = function () {
-  return this.db_1 - this.cb_1 | 0;
+  return this.rb_1 - this.qb_1 | 0;
 };
-protoOf(Segment).yb = function () {
-  return this.bb_1.length - this.db_1 | 0;
+protoOf(Segment).mc = function () {
+  return this.pb_1.length - this.rb_1 | 0;
 };
-protoOf(Segment).zb = function (index) {
-  return this.bb_1[this.cb_1 + index | 0];
+protoOf(Segment).nc = function (index) {
+  return this.pb_1[this.qb_1 + index | 0];
 };
-protoOf(Segment).ac = function (index, value) {
-  this.bb_1[this.db_1 + index | 0] = value;
+protoOf(Segment).oc = function (index, value) {
+  this.pb_1[this.rb_1 + index | 0] = value;
 };
-protoOf(Segment).bc = function (index, b0, b1) {
-  var d = this.bb_1;
-  var l = this.db_1;
+protoOf(Segment).pc = function (index, b0, b1) {
+  var d = this.pb_1;
+  var l = this.rb_1;
   d[l + index | 0] = b0;
   d[(l + index | 0) + 1 | 0] = b1;
 };
-protoOf(Segment).cc = function (index, b0, b1, b2) {
-  var d = this.bb_1;
-  var l = this.db_1;
+protoOf(Segment).qc = function (index, b0, b1, b2) {
+  var d = this.pb_1;
+  var l = this.rb_1;
   d[l + index | 0] = b0;
   d[(l + index | 0) + 1 | 0] = b1;
   d[(l + index | 0) + 2 | 0] = b2;
 };
-protoOf(Segment).dc = function (index, b0, b1, b2, b3) {
-  var d = this.bb_1;
-  var l = this.db_1;
+protoOf(Segment).rc = function (index, b0, b1, b2, b3) {
+  var d = this.pb_1;
+  var l = this.rb_1;
   d[l + index | 0] = b0;
   d[(l + index | 0) + 1 | 0] = b1;
   d[(l + index | 0) + 2 | 0] = b2;
   d[(l + index | 0) + 3 | 0] = b3;
 };
 function Segment() {
-  this.cb_1 = 0;
-  this.db_1 = 0;
-  this.eb_1 = null;
-  this.fb_1 = false;
-  this.gb_1 = null;
-  this.hb_1 = null;
+  this.qb_1 = 0;
+  this.rb_1 = 0;
+  this.sb_1 = null;
+  this.tb_1 = false;
+  this.ub_1 = null;
+  this.vb_1 = null;
 }
 function isEmpty(_this__u8e3s4) {
   return _this__u8e3s4.s() === 0;
@@ -322,22 +322,22 @@ function readByteArrayImpl(_this__u8e3s4, size) {
   var arraySize = size;
   if (size === -1) {
     var fetchSize = new Long(2147483647, 0);
-    while (compare(_this__u8e3s4.va().s(), new Long(2147483647, 0)) < 0 && _this__u8e3s4.ya(fetchSize)) {
+    while (compare(_this__u8e3s4.jb().s(), new Long(2147483647, 0)) < 0 && _this__u8e3s4.mb(fetchSize)) {
       // Inline function 'kotlin.Long.times' call
       var this_0 = fetchSize;
       fetchSize = multiply(this_0, fromInt(2));
     }
     // Inline function 'kotlin.check' call
-    if (!(compare(_this__u8e3s4.va().s(), new Long(2147483647, 0)) < 0)) {
-      var message = "Can't create an array of size " + _this__u8e3s4.va().s().toString();
+    if (!(compare(_this__u8e3s4.jb().s(), new Long(2147483647, 0)) < 0)) {
+      var message = "Can't create an array of size " + _this__u8e3s4.jb().s().toString();
       throw IllegalStateException_init_$Create$(toString(message));
     }
-    arraySize = convertToInt(_this__u8e3s4.va().s());
+    arraySize = convertToInt(_this__u8e3s4.jb().s());
   } else {
-    _this__u8e3s4.xa(fromInt(size));
+    _this__u8e3s4.lb(fromInt(size));
   }
   var array = new Int8Array(arraySize);
-  readTo(_this__u8e3s4.va(), array);
+  readTo(_this__u8e3s4.jb(), array);
   return array;
 }
 function readTo(_this__u8e3s4, sink, startIndex, endIndex) {
@@ -348,7 +348,7 @@ function readTo(_this__u8e3s4, sink, startIndex, endIndex) {
   checkBounds(fromInt(size), fromInt(startIndex), fromInt(endIndex));
   var offset = startIndex;
   while (offset < endIndex) {
-    var bytesRead = _this__u8e3s4.ab(sink, offset, endIndex);
+    var bytesRead = _this__u8e3s4.ob(sink, offset, endIndex);
     if (bytesRead === -1) {
       throw EOFException_init_$Create$_0('Source exhausted before reading ' + (endIndex - startIndex | 0) + ' bytes. ' + ('Only ' + bytesRead + ' bytes were read.'));
     }
@@ -363,7 +363,7 @@ function writeString(_this__u8e3s4, string, startIndex, endIndex) {
   checkBounds(fromInt(size), fromInt(startIndex), fromInt(endIndex));
   // Inline function 'kotlinx.io.writeToInternalBuffer' call
   // Inline function 'kotlinx.io.commonWriteUtf8' call
-  var this_0 = _this__u8e3s4.va();
+  var this_0 = _this__u8e3s4.jb();
   var i = startIndex;
   while (i < endIndex) {
     var p0 = i;
@@ -373,15 +373,15 @@ function writeString(_this__u8e3s4, string, startIndex, endIndex) {
     if (c < 128) {
       $l$block_0: {
         // Inline function 'kotlinx.io.unsafe.UnsafeBufferOperations.writeToTail' call
-        var tail = this_0.lb(1);
+        var tail = this_0.zb(1);
         var ctx = get_SegmentWriteContextImpl();
         var segmentOffset = -i | 0;
         // Inline function 'kotlin.comparisons.minOf' call
-        var b = i + tail.yb() | 0;
+        var b = i + tail.mc() | 0;
         var runLimit = Math.min(endIndex, b);
         var _unary__edvuaz = i;
         i = _unary__edvuaz + 1 | 0;
-        ctx.hc(tail, segmentOffset + _unary__edvuaz | 0, toByte(c));
+        ctx.vc(tail, segmentOffset + _unary__edvuaz | 0, toByte(c));
         $l$loop: while (i < runLimit) {
           var p0_0 = i;
           // Inline function 'kotlin.code' call
@@ -391,95 +391,95 @@ function writeString(_this__u8e3s4, string, startIndex, endIndex) {
             break $l$loop;
           var _unary__edvuaz_0 = i;
           i = _unary__edvuaz_0 + 1 | 0;
-          ctx.hc(tail, segmentOffset + _unary__edvuaz_0 | 0, toByte(c));
+          ctx.vc(tail, segmentOffset + _unary__edvuaz_0 | 0, toByte(c));
         }
         var bytesWritten = i + segmentOffset | 0;
         if (bytesWritten === 1) {
-          tail.db_1 = tail.db_1 + bytesWritten | 0;
+          tail.rb_1 = tail.rb_1 + bytesWritten | 0;
           var tmp = this_0;
           // Inline function 'kotlin.Long.plus' call
-          var this_3 = this_0.ua_1;
-          tmp.ua_1 = add(this_3, fromInt(bytesWritten));
+          var this_3 = this_0.ib_1;
+          tmp.ib_1 = add(this_3, fromInt(bytesWritten));
           break $l$block_0;
         }
         // Inline function 'kotlin.check' call
-        if (!(0 <= bytesWritten ? bytesWritten <= tail.yb() : false)) {
-          var message = 'Invalid number of bytes written: ' + bytesWritten + '. Should be in 0..' + tail.yb();
+        if (!(0 <= bytesWritten ? bytesWritten <= tail.mc() : false)) {
+          var message = 'Invalid number of bytes written: ' + bytesWritten + '. Should be in 0..' + tail.mc();
           throw IllegalStateException_init_$Create$(toString(message));
         }
         if (!(bytesWritten === 0)) {
-          tail.db_1 = tail.db_1 + bytesWritten | 0;
+          tail.rb_1 = tail.rb_1 + bytesWritten | 0;
           var tmp_0 = this_0;
           // Inline function 'kotlin.Long.plus' call
-          var this_4 = this_0.ua_1;
-          tmp_0.ua_1 = add(this_4, fromInt(bytesWritten));
+          var this_4 = this_0.ib_1;
+          tmp_0.ib_1 = add(this_4, fromInt(bytesWritten));
           break $l$block_0;
         }
         if (isEmpty(tail)) {
-          this_0.ub();
+          this_0.ic();
         }
       }
     } else if (c < 2048) {
       $l$block_2: {
         // Inline function 'kotlinx.io.unsafe.UnsafeBufferOperations.writeToTail' call
-        var tail_0 = this_0.lb(2);
-        get_SegmentWriteContextImpl().gc(tail_0, 0, toByte(c >> 6 | 192), toByte(c & 63 | 128));
+        var tail_0 = this_0.zb(2);
+        get_SegmentWriteContextImpl().uc(tail_0, 0, toByte(c >> 6 | 192), toByte(c & 63 | 128));
         var bytesWritten_0 = 2;
         if (bytesWritten_0 === 2) {
-          tail_0.db_1 = tail_0.db_1 + bytesWritten_0 | 0;
+          tail_0.rb_1 = tail_0.rb_1 + bytesWritten_0 | 0;
           var tmp_1 = this_0;
           // Inline function 'kotlin.Long.plus' call
-          var this_5 = this_0.ua_1;
-          tmp_1.ua_1 = add(this_5, fromInt(bytesWritten_0));
+          var this_5 = this_0.ib_1;
+          tmp_1.ib_1 = add(this_5, fromInt(bytesWritten_0));
           break $l$block_2;
         }
         // Inline function 'kotlin.check' call
-        if (!(0 <= bytesWritten_0 ? bytesWritten_0 <= tail_0.yb() : false)) {
-          var message_0 = 'Invalid number of bytes written: ' + bytesWritten_0 + '. Should be in 0..' + tail_0.yb();
+        if (!(0 <= bytesWritten_0 ? bytesWritten_0 <= tail_0.mc() : false)) {
+          var message_0 = 'Invalid number of bytes written: ' + bytesWritten_0 + '. Should be in 0..' + tail_0.mc();
           throw IllegalStateException_init_$Create$(toString(message_0));
         }
         if (!(bytesWritten_0 === 0)) {
-          tail_0.db_1 = tail_0.db_1 + bytesWritten_0 | 0;
+          tail_0.rb_1 = tail_0.rb_1 + bytesWritten_0 | 0;
           var tmp_2 = this_0;
           // Inline function 'kotlin.Long.plus' call
-          var this_6 = this_0.ua_1;
-          tmp_2.ua_1 = add(this_6, fromInt(bytesWritten_0));
+          var this_6 = this_0.ib_1;
+          tmp_2.ib_1 = add(this_6, fromInt(bytesWritten_0));
           break $l$block_2;
         }
         if (isEmpty(tail_0)) {
-          this_0.ub();
+          this_0.ic();
         }
       }
       i = i + 1 | 0;
     } else if (c < 55296 || c > 57343) {
       $l$block_4: {
         // Inline function 'kotlinx.io.unsafe.UnsafeBufferOperations.writeToTail' call
-        var tail_1 = this_0.lb(3);
-        get_SegmentWriteContextImpl().fc(tail_1, 0, toByte(c >> 12 | 224), toByte(c >> 6 & 63 | 128), toByte(c & 63 | 128));
+        var tail_1 = this_0.zb(3);
+        get_SegmentWriteContextImpl().tc(tail_1, 0, toByte(c >> 12 | 224), toByte(c >> 6 & 63 | 128), toByte(c & 63 | 128));
         var bytesWritten_1 = 3;
         if (bytesWritten_1 === 3) {
-          tail_1.db_1 = tail_1.db_1 + bytesWritten_1 | 0;
+          tail_1.rb_1 = tail_1.rb_1 + bytesWritten_1 | 0;
           var tmp_3 = this_0;
           // Inline function 'kotlin.Long.plus' call
-          var this_7 = this_0.ua_1;
-          tmp_3.ua_1 = add(this_7, fromInt(bytesWritten_1));
+          var this_7 = this_0.ib_1;
+          tmp_3.ib_1 = add(this_7, fromInt(bytesWritten_1));
           break $l$block_4;
         }
         // Inline function 'kotlin.check' call
-        if (!(0 <= bytesWritten_1 ? bytesWritten_1 <= tail_1.yb() : false)) {
-          var message_1 = 'Invalid number of bytes written: ' + bytesWritten_1 + '. Should be in 0..' + tail_1.yb();
+        if (!(0 <= bytesWritten_1 ? bytesWritten_1 <= tail_1.mc() : false)) {
+          var message_1 = 'Invalid number of bytes written: ' + bytesWritten_1 + '. Should be in 0..' + tail_1.mc();
           throw IllegalStateException_init_$Create$(toString(message_1));
         }
         if (!(bytesWritten_1 === 0)) {
-          tail_1.db_1 = tail_1.db_1 + bytesWritten_1 | 0;
+          tail_1.rb_1 = tail_1.rb_1 + bytesWritten_1 | 0;
           var tmp_4 = this_0;
           // Inline function 'kotlin.Long.plus' call
-          var this_8 = this_0.ua_1;
-          tmp_4.ua_1 = add(this_8, fromInt(bytesWritten_1));
+          var this_8 = this_0.ib_1;
+          tmp_4.ib_1 = add(this_8, fromInt(bytesWritten_1));
           break $l$block_4;
         }
         if (isEmpty(tail_1)) {
-          this_0.ub();
+          this_0.ic();
         }
       }
       i = i + 1 | 0;
@@ -498,45 +498,45 @@ function writeString(_this__u8e3s4, string, startIndex, endIndex) {
         // Inline function 'kotlin.code' call
         var this_10 = _Char___init__impl__6a9atx(63);
         var tmp$ret$26 = Char__toInt_impl_vasixd(this_10);
-        this_0.qb(toByte(tmp$ret$26));
+        this_0.ec(toByte(tmp$ret$26));
         i = i + 1 | 0;
       } else {
         var codePoint = 65536 + ((c & 1023) << 10 | low & 1023) | 0;
         $l$block_6: {
           // Inline function 'kotlinx.io.unsafe.UnsafeBufferOperations.writeToTail' call
-          var tail_2 = this_0.lb(4);
-          get_SegmentWriteContextImpl().ec(tail_2, 0, toByte(codePoint >> 18 | 240), toByte(codePoint >> 12 & 63 | 128), toByte(codePoint >> 6 & 63 | 128), toByte(codePoint & 63 | 128));
+          var tail_2 = this_0.zb(4);
+          get_SegmentWriteContextImpl().sc(tail_2, 0, toByte(codePoint >> 18 | 240), toByte(codePoint >> 12 & 63 | 128), toByte(codePoint >> 6 & 63 | 128), toByte(codePoint & 63 | 128));
           var bytesWritten_2 = 4;
           if (bytesWritten_2 === 4) {
-            tail_2.db_1 = tail_2.db_1 + bytesWritten_2 | 0;
+            tail_2.rb_1 = tail_2.rb_1 + bytesWritten_2 | 0;
             var tmp_6 = this_0;
             // Inline function 'kotlin.Long.plus' call
-            var this_11 = this_0.ua_1;
-            tmp_6.ua_1 = add(this_11, fromInt(bytesWritten_2));
+            var this_11 = this_0.ib_1;
+            tmp_6.ib_1 = add(this_11, fromInt(bytesWritten_2));
             break $l$block_6;
           }
           // Inline function 'kotlin.check' call
-          if (!(0 <= bytesWritten_2 ? bytesWritten_2 <= tail_2.yb() : false)) {
-            var message_2 = 'Invalid number of bytes written: ' + bytesWritten_2 + '. Should be in 0..' + tail_2.yb();
+          if (!(0 <= bytesWritten_2 ? bytesWritten_2 <= tail_2.mc() : false)) {
+            var message_2 = 'Invalid number of bytes written: ' + bytesWritten_2 + '. Should be in 0..' + tail_2.mc();
             throw IllegalStateException_init_$Create$(toString(message_2));
           }
           if (!(bytesWritten_2 === 0)) {
-            tail_2.db_1 = tail_2.db_1 + bytesWritten_2 | 0;
+            tail_2.rb_1 = tail_2.rb_1 + bytesWritten_2 | 0;
             var tmp_7 = this_0;
             // Inline function 'kotlin.Long.plus' call
-            var this_12 = this_0.ua_1;
-            tmp_7.ua_1 = add(this_12, fromInt(bytesWritten_2));
+            var this_12 = this_0.ib_1;
+            tmp_7.ib_1 = add(this_12, fromInt(bytesWritten_2));
             break $l$block_6;
           }
           if (isEmpty(tail_2)) {
-            this_0.ub();
+            this_0.ic();
           }
         }
         i = i + 2 | 0;
       }
     }
   }
-  _this__u8e3s4.za();
+  _this__u8e3s4.nb();
 }
 function get_SegmentReadContextImpl() {
   _init_properties_UnsafeBufferOperations_kt__xw75gy();
@@ -557,27 +557,27 @@ function UnsafeBufferOperations_getInstance() {
 }
 function SegmentReadContextImpl$1() {
 }
-protoOf(SegmentReadContextImpl$1).sb = function (segment, offset) {
-  return segment.zb(offset);
+protoOf(SegmentReadContextImpl$1).gc = function (segment, offset) {
+  return segment.nc(offset);
 };
 function SegmentWriteContextImpl$1() {
 }
-protoOf(SegmentWriteContextImpl$1).hc = function (segment, offset, value) {
-  segment.ac(offset, value);
+protoOf(SegmentWriteContextImpl$1).vc = function (segment, offset, value) {
+  segment.oc(offset, value);
 };
-protoOf(SegmentWriteContextImpl$1).gc = function (segment, offset, b0, b1) {
-  segment.bc(offset, b0, b1);
+protoOf(SegmentWriteContextImpl$1).uc = function (segment, offset, b0, b1) {
+  segment.pc(offset, b0, b1);
 };
-protoOf(SegmentWriteContextImpl$1).fc = function (segment, offset, b0, b1, b2) {
-  segment.cc(offset, b0, b1, b2);
+protoOf(SegmentWriteContextImpl$1).tc = function (segment, offset, b0, b1, b2) {
+  segment.qc(offset, b0, b1, b2);
 };
-protoOf(SegmentWriteContextImpl$1).ec = function (segment, offset, b0, b1, b2, b3) {
-  segment.dc(offset, b0, b1, b2, b3);
+protoOf(SegmentWriteContextImpl$1).sc = function (segment, offset, b0, b1, b2, b3) {
+  segment.rc(offset, b0, b1, b2, b3);
 };
 function BufferIterationContextImpl$1() {
 }
-protoOf(BufferIterationContextImpl$1).sb = function (segment, offset) {
-  return get_SegmentReadContextImpl().sb(segment, offset);
+protoOf(BufferIterationContextImpl$1).gc = function (segment, offset) {
+  return get_SegmentReadContextImpl().gc(segment, offset);
 };
 var properties_initialized_UnsafeBufferOperations_kt_2xfgoc;
 function _init_properties_UnsafeBufferOperations_kt__xw75gy() {
@@ -630,20 +630,20 @@ function EOFException() {
   captureStack(this, EOFException);
 }
 function SegmentPool() {
-  this.mb_1 = 0;
-  this.nb_1 = 0;
+  this.ac_1 = 0;
+  this.bc_1 = 0;
 }
-protoOf(SegmentPool).ob = function () {
-  return Companion_instance.xb();
+protoOf(SegmentPool).cc = function () {
+  return Companion_instance.lc();
 };
-protoOf(SegmentPool).tb = function (segment) {
+protoOf(SegmentPool).hc = function (segment) {
 };
 var SegmentPool_instance;
 function SegmentPool_getInstance() {
   return SegmentPool_instance;
 }
 //region block: post-declaration
-protoOf(Buffer).kb = readAtMostTo$default;
+protoOf(Buffer).yb = readAtMostTo$default;
 //endregion
 //region block: init
 Companion_instance = new Companion();
